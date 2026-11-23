@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { getSection, TINT_CLASSES } from "@/lib/sections";
+import { ParticipantInformation } from "@/components/ParticipantInformation";
 
 export const Route = createFileRoute("/section/$sectionId")({
   loader: ({ params }) => {
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/section/$sectionId")({
         { name: "description", content: s ? `${s.title} section of the Healthy Minds study.` : "Healthy Minds study section." },
         { property: "og:title", content: title },
         { property: "og:description", content: "A section of the Healthy Minds research study for adults aged 50+." },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
     };
   },
@@ -26,7 +29,9 @@ export const Route = createFileRoute("/section/$sectionId")({
 
 function SectionPage() {
   const { id } = Route.useLoaderData();
-  const s = getSection(id)!;
+  if (id === "participant-info") return <ParticipantInformation />;
+  const s = getSection(id);
+  if (!s) return null;
   const Icon = s.icon;
   const t = TINT_CLASSES[s.tint];
   return (

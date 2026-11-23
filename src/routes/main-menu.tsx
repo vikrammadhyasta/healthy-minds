@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight, CircleCheck } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { SECTIONS, TINT_CLASSES } from "@/lib/sections";
+import { useParticipantSession } from "@/components/ParticipantSession";
+import { isParticipantComplete } from "@/lib/participant-info";
 
 export const Route = createFileRoute("/main-menu")({
   head: () => ({
@@ -10,12 +12,16 @@ export const Route = createFileRoute("/main-menu")({
       { name: "description", content: "Choose a section of the Healthy Minds study to complete." },
       { property: "og:title", content: "Main Menu — Healthy Minds" },
       { property: "og:description", content: "Choose a section of the Healthy Minds study to complete." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: MainMenu,
 });
 
 function MainMenu() {
+  const { session } = useParticipantSession();
+  const participantComplete = session ? isParticipantComplete(session.participantInfo) : false;
   return (
     <div className="min-h-dvh">
       <AppHeader title="Main Menu" />
@@ -43,6 +49,9 @@ function MainMenu() {
                       <span className="mt-1 inline-block rounded-full bg-card px-3 py-0.5 text-base text-muted-foreground">
                         Optional / Skipped for now
                       </span>
+                    )}
+                    {s.id === "participant-info" && participantComplete && (
+                      <span className="mt-1 flex items-center gap-2 text-lg font-bold text-tint-green-strong"><CircleCheck size={22} /> Completed</span>
                     )}
                   </span>
                   <ChevronRight size={30} className="text-foreground" aria-hidden />

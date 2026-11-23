@@ -8,6 +8,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Healthy Minds: a research study for adults aged 50+. Choose your language to begin." },
       { property: "og:title", content: "Healthy Minds — Research Study for Adults 50+" },
       { property: "og:description", content: "Choose your language to begin the Healthy Minds study." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: LanguageSelect,
@@ -28,9 +30,6 @@ function LanguageSelect() {
         <Link to="/main-menu" className="btn-big min-h-16 bg-primary text-2xl text-primary-foreground shadow-card hover:opacity-90">
           English
         </Link>
-        <button type="button" disabled aria-disabled="true" className="btn-big min-h-16 cursor-not-allowed border-2 border-dashed border-input bg-muted text-2xl text-muted-foreground">
-          ಕನ್ನಡ Kannada <span className="rounded-full bg-secondary px-3 py-1 text-base">Coming Soon</span>
-        </button>
       </div>
     </main>
   );

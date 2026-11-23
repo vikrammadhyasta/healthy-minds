@@ -10,6 +10,8 @@ export const Route = createFileRoute("/review")({
       { name: "description", content: "Review your Healthy Minds study sections before submitting." },
       { property: "og:title", content: "Review & Submit — Healthy Minds" },
       { property: "og:description", content: "Review your Healthy Minds study sections before submitting." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Review,

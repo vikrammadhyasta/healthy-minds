@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Questionnaire state
+- Share the active questionnaire session through a root-mounted React provider; initialize and persist it only after hydration so IDs and answers survive navigation without SSR browser access.
+- Keep participant question definitions and Zod validation in a browser-safe module; persist numeric input text to preserve editable drafts and validate it before advancing or marking completion.
+- Store study drafts locally for this frontend-only workflow; submission is a separate session flag and must lock participant ID regeneration when submission is implemented.
