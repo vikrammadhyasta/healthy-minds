@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { getSection, TINT_CLASSES } from "@/lib/sections";
 import { ParticipantInformation } from "@/components/ParticipantInformation";
+import { MentalHealthAssessment } from "@/components/MentalHealthAssessment";
 
 export const Route = createFileRoute("/section/$sectionId")({
   loader: ({ params }) => {
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/section/$sectionId")({
 function SectionPage() {
   const { id } = Route.useLoaderData();
   if (id === "participant-info") return <ParticipantInformation />;
+  if (id === "mental-health") return <MentalHealthAssessment />;
   const s = getSection(id);
   if (!s) return null;
   const Icon = s.icon;

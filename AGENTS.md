@@ -33,3 +33,5 @@ use the editor.
 - Share the active questionnaire session through a root-mounted React provider; initialize and persist it only after hydration so IDs and answers survive navigation without SSR browser access.
 - Keep participant question definitions and Zod validation in a browser-safe module; persist numeric input text to preserve editable drafts and validate it before advancing or marking completion.
 - Store study drafts locally for this frontend-only workflow; submission is a separate session flag and must lock participant ID regeneration when submission is implemented.
+- Keep mental health definitions and answer validation in a browser-safe module, with fixed-length nullable response arrays; null distinguishes unanswered items from numeric zero.
+- Persist mental health responses by participant ID and the assessment cursor in the root session; migrate the response key on ID regeneration so existing drafts stay attached to the participant.

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { mentalHealthDataSchema, mentalHealthPositionSchema } from "./mental-health";
 
 export const PARTICIPANT_STORAGE_KEY = "healthy-minds-session";
 export const ID_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -80,6 +81,8 @@ export const participantSessionSchema = z.object({
   participantInfo: participantInfoSchema,
   submitted: z.boolean().default(false),
   step: z.number().int().min(0).max(12).default(0),
+  mentalHealthByParticipantId: z.record(mentalHealthDataSchema).default({}),
+  mentalHealthPosition: mentalHealthPositionSchema.default({ group: 0, step: 0, view: "intro" }),
 });
 export type ParticipantSession = z.infer<typeof participantSessionSchema>;
 

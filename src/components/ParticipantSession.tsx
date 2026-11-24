@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { emptyParticipantInfo, generateParticipantId, parseParticipantSession, PARTICIPANT_STORAGE_KEY, participantInfoSchema, type ParticipantField, type ParticipantSession } from "@/lib/participant-info";
+import { emptyMentalHealthData, mentalHealthDataSchema, mentalHealthPositionSchema, MENTAL_HEALTH_ASSESSMENTS, type MentalHealthGroup, type MentalHealthPosition } from "@/lib/mental-health";
 
 interface SessionContext {
   session: ParticipantSession | null;
@@ -7,6 +8,8 @@ interface SessionContext {
   setAnswer: (key: ParticipantField, value: string) => void;
   setStep: (step: number) => void;
   regenerateId: () => void;
+  setMentalHealthAnswer: (group: MentalHealthGroup, step: number, value: string | number) => void;
+  setMentalHealthPosition: (position: MentalHealthPosition) => void;
 }
 
 const Context = createContext<SessionContext | null>(null);
@@ -23,7 +26,7 @@ export function ParticipantSessionProvider({ children }: { children: ReactNode }
     } catch {
       setStorageError(true);
     }
-    const initial = saved ?? { participantInfo: emptyParticipantInfo(generateParticipantId()), submitted: false, step: 0 };
+    const initial: ParticipantSession = saved ?? { participantInfo: emptyParticipantInfo(generateParticipantId()), submitted: false, step: 0, mentalHealthByParticipantId: {}, mentalHealthPosition: { group: 0, step: 0, view: "intro" } };
     setSession(initial);
     try {
       localStorage.setItem(PARTICIPANT_STORAGE_KEY, JSON.stringify(initial));
@@ -54,10 +57,32 @@ export function ParticipantSessionProvider({ children }: { children: ReactNode }
 
   function regenerateId() {
     if (!session || session.submitted) return;
-    persist({ ...session, participantInfo: { ...session.participantInfo, participantId: generateParticipantId() } });
+    const oldId = session.participantInfo.participantId;
+    const participantId = generateParticipantId();
+    const mentalHealthByParticipantId = { ...session.mentalHealthByParticipantId };
+    const answers = mentalHealthByParticipantId[oldId];
+    delete mentalHealthByParticipantId[oldId];
+    if (answers) mentalHealthByParticipantId[participantId] = answers;
+    persist({ ...session, participantInfo: { ...session.participantInfo, participantId }, mentalHealthByParticipantId });
   }
 
-  return <Context.Provider value={{ session, storageError, setAnswer, setStep, regenerateId }}>{children}</Context.Provider>;
+  function setMentalHealthAnswer(group: MentalHealthGroup, step: number, value: string | number) {
+    if (!session || session.submitted) return;
+    const id = session.participantInfo.participantId;
+    const data = session.mentalHealthByParticipantId[id] ?? emptyMentalHealthData();
+    if (!Number.isInteger(step) || step < 0 || step >= data[group].length) return;
+    const result = mentalHealthDataSchema.safeParse({ ...data, [group]: data[group].map((answer, index) => index === step ? value : answer) });
+    if (result.success) persist({ ...session, mentalHealthByParticipantId: { ...session.mentalHealthByParticipantId, [id]: result.data } });
+  }
+
+  function setMentalHealthPosition(position: MentalHealthPosition) {
+    if (!session || !mentalHealthPositionSchema.safeParse(position).success) return;
+    const assessment = MENTAL_HEALTH_ASSESSMENTS[position.group];
+    if (!assessment || position.step >= assessment.questions.length) return;
+    persist({ ...session, mentalHealthPosition: position });
+  }
+
+  return <Context.Provider value={{ session, storageError, setAnswer, setStep, regenerateId, setMentalHealthAnswer, setMentalHealthPosition }}>{children}</Context.Provider>;
 }
 
 export function useParticipantSession() {

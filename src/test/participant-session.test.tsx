@@ -7,6 +7,43 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 describe("Participant session persistence", () => {
+  it("persists mental health answers under the active ID and restores the cursor", () => {
+    const first = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
+    const id = first.result.current.session?.participantInfo.participantId;
+    if (!id) throw new Error("Missing participant ID");
+    act(() => first.result.current.setMentalHealthAnswer("gds15", 0, "Yes"));
+    act(() => first.result.current.setMentalHealthAnswer("gad7", 0, 0));
+    act(() => first.result.current.setMentalHealthAnswer("somatic", 7, 4));
+    act(() => first.result.current.setMentalHealthPosition({ group: 2, step: 7, view: "question" }));
+    first.unmount();
+    const restored = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
+    expect(restored.result.current.session?.mentalHealthByParticipantId[id]?.gds15[0]).toBe("Yes");
+    expect(restored.result.current.session?.mentalHealthByParticipantId[id]?.gad7[0]).toBe(0);
+    expect(restored.result.current.session?.mentalHealthByParticipantId[id]?.somatic[7]).toBe(4);
+    expect(restored.result.current.session?.mentalHealthPosition).toEqual({ group: 2, step: 7, view: "question" });
+  });
+
+  it("keeps mental health responses attached to a regenerated participant ID", () => {
+    const hook = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
+    const oldId = hook.result.current.session?.participantInfo.participantId;
+    if (!oldId) throw new Error("Missing participant ID");
+    act(() => hook.result.current.setMentalHealthAnswer("gds15", 0, "No"));
+    act(() => hook.result.current.regenerateId());
+    const id = hook.result.current.session?.participantInfo.participantId;
+    if (!id) throw new Error("Missing regenerated ID");
+    expect(hook.result.current.session?.mentalHealthByParticipantId[id]?.gds15[0]).toBe("No");
+    expect(hook.result.current.session?.mentalHealthByParticipantId[oldId]).toBeUndefined();
+  });
+
+  it("rejects invalid response values and out-of-range question positions", () => {
+    const hook = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
+    act(() => hook.result.current.setMentalHealthAnswer("gad7", 0, 4));
+    act(() => hook.result.current.setMentalHealthAnswer("gds15", 15, "Yes"));
+    act(() => hook.result.current.setMentalHealthPosition({ group: 1, step: 7, view: "question" }));
+    expect(hook.result.current.session?.mentalHealthByParticipantId).toEqual({});
+    expect(hook.result.current.session?.mentalHealthPosition).toEqual({ group: 0, step: 0, view: "intro" });
+  });
+
   it("keeps the generated ID and answers after stepping and remounting", () => {
     const first = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
     const id = first.result.current.session?.participantInfo.participantId;
