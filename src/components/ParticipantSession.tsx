@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { emptyParticipantInfo, generateParticipantId, parseParticipantSession, PARTICIPANT_STORAGE_KEY, participantInfoSchema, type ParticipantField, type ParticipantSession } from "@/lib/participant-info";
 import { emptyMentalHealthData, mentalHealthDataSchema, mentalHealthPositionSchema, MENTAL_HEALTH_ASSESSMENTS, type MentalHealthGroup, type MentalHealthPosition } from "@/lib/mental-health";
+import { emptyDigitalLiteracyData, digitalLiteracyDataSchema, digitalLiteracyPositionSchema, type DigitalLiteracyAnswer, type DigitalLiteracyPosition } from "@/lib/digital-literacy";
 
 interface SessionContext {
   session: ParticipantSession | null;
@@ -10,6 +11,8 @@ interface SessionContext {
   regenerateId: () => void;
   setMentalHealthAnswer: (group: MentalHealthGroup, step: number, value: string | number) => void;
   setMentalHealthPosition: (position: MentalHealthPosition) => void;
+  setDigitalLiteracyAnswer: (step: number, answer: DigitalLiteracyAnswer) => void;
+  setDigitalLiteracyPosition: (position: DigitalLiteracyPosition) => void;
 }
 
 const Context = createContext<SessionContext | null>(null);
@@ -26,7 +29,7 @@ export function ParticipantSessionProvider({ children }: { children: ReactNode }
     } catch {
       setStorageError(true);
     }
-    const initial: ParticipantSession = saved ?? { participantInfo: emptyParticipantInfo(generateParticipantId()), submitted: false, step: 0, mentalHealthByParticipantId: {}, mentalHealthPosition: { group: 0, step: 0, view: "intro" } };
+    const initial: ParticipantSession = saved ?? { participantInfo: emptyParticipantInfo(generateParticipantId()), submitted: false, step: 0, mentalHealthByParticipantId: {}, mentalHealthPosition: { group: 0, step: 0, view: "intro" }, digitalLiteracyByParticipantId: {}, digitalLiteracyPosition: { step: 0, view: "question" } };
     setSession(initial);
     try {
       localStorage.setItem(PARTICIPANT_STORAGE_KEY, JSON.stringify(initial));
@@ -63,7 +66,11 @@ export function ParticipantSessionProvider({ children }: { children: ReactNode }
     const answers = mentalHealthByParticipantId[oldId];
     delete mentalHealthByParticipantId[oldId];
     if (answers) mentalHealthByParticipantId[participantId] = answers;
-    persist({ ...session, participantInfo: { ...session.participantInfo, participantId }, mentalHealthByParticipantId });
+    const digitalLiteracyByParticipantId = { ...session.digitalLiteracyByParticipantId };
+    const digitalAnswers = digitalLiteracyByParticipantId[oldId];
+    delete digitalLiteracyByParticipantId[oldId];
+    if (digitalAnswers) digitalLiteracyByParticipantId[participantId] = digitalAnswers;
+    persist({ ...session, participantInfo: { ...session.participantInfo, participantId }, mentalHealthByParticipantId, digitalLiteracyByParticipantId });
   }
 
   function setMentalHealthAnswer(group: MentalHealthGroup, step: number, value: string | number) {
@@ -82,7 +89,19 @@ export function ParticipantSessionProvider({ children }: { children: ReactNode }
     persist({ ...session, mentalHealthPosition: position });
   }
 
-  return <Context.Provider value={{ session, storageError, setAnswer, setStep, regenerateId, setMentalHealthAnswer, setMentalHealthPosition }}>{children}</Context.Provider>;
+  function setDigitalLiteracyAnswer(step: number, answer: DigitalLiteracyAnswer) {
+    if (!session || session.submitted || !Number.isInteger(step) || step < 0 || step > 12) return;
+    const id = session.participantInfo.participantId;
+    const data = session.digitalLiteracyByParticipantId[id] ?? emptyDigitalLiteracyData();
+    const result = digitalLiteracyDataSchema.safeParse({ answers: data.answers.map((previous, index) => index === step ? answer : previous) });
+    if (result.success) persist({ ...session, digitalLiteracyByParticipantId: { ...session.digitalLiteracyByParticipantId, [id]: result.data } });
+  }
+
+  function setDigitalLiteracyPosition(position: DigitalLiteracyPosition) {
+    if (session && digitalLiteracyPositionSchema.safeParse(position).success) persist({ ...session, digitalLiteracyPosition: position });
+  }
+
+  return <Context.Provider value={{ session, storageError, setAnswer, setStep, regenerateId, setMentalHealthAnswer, setMentalHealthPosition, setDigitalLiteracyAnswer, setDigitalLiteracyPosition }}>{children}</Context.Provider>;
 }
 
 export function useParticipantSession() {

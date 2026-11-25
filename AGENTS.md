@@ -35,3 +35,4 @@ use the editor.
 - Store study drafts locally for this frontend-only workflow; submission is a separate session flag and must lock participant ID regeneration when submission is implemented.
 - Keep mental health definitions and answer validation in a browser-safe module, with fixed-length nullable response arrays; null distinguishes unanswered items from numeric zero.
 - Persist mental health responses by participant ID and the assessment cursor in the root session; migrate the response key on ID regeneration so existing drafts stay attached to the participant.
+- Keep digital literacy definitions and draft validation browser-safe; persist its 13 selections, conditional text, and cursor in the root session and migrate keyed responses on ID regeneration to retain participant drafts.

@@ -5,6 +5,7 @@ import { SECTIONS, TINT_CLASSES } from "@/lib/sections";
 import { useParticipantSession } from "@/components/ParticipantSession";
 import { isParticipantComplete } from "@/lib/participant-info";
 import { isMentalHealthComplete } from "@/lib/mental-health";
+import { isDigitalLiteracyComplete } from "@/lib/digital-literacy";
 
 export const Route = createFileRoute("/main-menu")({
   head: () => ({
@@ -24,6 +25,7 @@ function MainMenu() {
   const { session } = useParticipantSession();
   const participantComplete = session ? isParticipantComplete(session.participantInfo) : false;
   const mentalHealthComplete = isMentalHealthComplete(session?.mentalHealthByParticipantId[session.participantInfo.participantId]);
+  const digitalLiteracyComplete = isDigitalLiteracyComplete(session?.digitalLiteracyByParticipantId[session.participantInfo.participantId]);
   return (
     <div className="min-h-dvh">
       <AppHeader title="Main Menu" />
@@ -52,7 +54,7 @@ function MainMenu() {
                         Optional / Skipped for now
                       </span>
                     )}
-                    {((s.id === "participant-info" && participantComplete) || (s.id === "mental-health" && mentalHealthComplete)) && (
+                    {((s.id === "participant-info" && participantComplete) || (s.id === "mental-health" && mentalHealthComplete) || (s.id === "digital-literacy" && digitalLiteracyComplete)) && (
                       <span className="mt-1 flex items-center gap-2 text-lg font-bold text-tint-green-strong"><CircleCheck size={22} /> Completed</span>
                     )}
                   </span>

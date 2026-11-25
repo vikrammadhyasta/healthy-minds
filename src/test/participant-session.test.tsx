@@ -7,6 +7,39 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 describe("Participant session persistence", () => {
+  it("persists digital literacy multi-selections, other text, and navigation under the participant ID", () => {
+    const first = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
+    const id = first.result.current.session?.participantInfo.participantId;
+    if (!id) throw new Error("Missing participant ID");
+    act(() => first.result.current.setDigitalLiteracyAnswer(2, { selected: ["Family members", "Other (please specify)"], other: "Neighbour" }));
+    act(() => first.result.current.setDigitalLiteracyPosition({ step: 4, view: "question" }));
+    first.unmount();
+    const restored = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
+    expect(restored.result.current.session?.digitalLiteracyByParticipantId[id]?.answers[2]).toEqual({ selected: ["Family members", "Other (please specify)"], other: "Neighbour" });
+    expect(restored.result.current.session?.digitalLiteracyPosition).toEqual({ step: 4, view: "question" });
+  });
+
+  it("migrates digital literacy responses when regenerating the participant ID", () => {
+    const hook = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
+    const oldId = hook.result.current.session?.participantInfo.participantId;
+    if (!oldId) throw new Error("Missing participant ID");
+    act(() => hook.result.current.setDigitalLiteracyAnswer(0, { selected: ["No"], other: "" }));
+    act(() => hook.result.current.regenerateId());
+    const newId = hook.result.current.session?.participantInfo.participantId;
+    if (!newId) throw new Error("Missing regenerated participant ID");
+    expect(hook.result.current.session?.digitalLiteracyByParticipantId[newId]?.answers[0]?.selected).toEqual(["No"]);
+    expect(hook.result.current.session?.digitalLiteracyByParticipantId[oldId]).toBeUndefined();
+  });
+
+  it("rejects invalid digital literacy positions and selections", () => {
+    const hook = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
+    act(() => hook.result.current.setDigitalLiteracyAnswer(0, { selected: ["Daily"], other: "" }));
+    act(() => hook.result.current.setDigitalLiteracyAnswer(13, { selected: ["Yes"], other: "" }));
+    act(() => hook.result.current.setDigitalLiteracyPosition({ step: 13, view: "question" }));
+    expect(hook.result.current.session?.digitalLiteracyByParticipantId).toEqual({});
+    expect(hook.result.current.session?.digitalLiteracyPosition).toEqual({ step: 0, view: "question" });
+  });
+
   it("persists mental health answers under the active ID and restores the cursor", () => {
     const first = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
     const id = first.result.current.session?.participantInfo.participantId;

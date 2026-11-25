@@ -4,6 +4,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { getSection, TINT_CLASSES } from "@/lib/sections";
 import { ParticipantInformation } from "@/components/ParticipantInformation";
 import { MentalHealthAssessment } from "@/components/MentalHealthAssessment";
+import { DigitalLiteracy } from "@/components/DigitalLiteracy";
 
 export const Route = createFileRoute("/section/$sectionId")({
   loader: ({ params }) => {
@@ -32,6 +33,7 @@ function SectionPage() {
   const { id } = Route.useLoaderData();
   if (id === "participant-info") return <ParticipantInformation />;
   if (id === "mental-health") return <MentalHealthAssessment />;
+  if (id === "digital-literacy") return <DigitalLiteracy />;
   const s = getSection(id);
   if (!s) return null;
   const Icon = s.icon;
