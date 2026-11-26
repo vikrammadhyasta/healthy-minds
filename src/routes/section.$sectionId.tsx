@@ -42,7 +42,7 @@ function SectionPage() {
   const t = TINT_CLASSES[s.tint];
   return (
     <div className="min-h-dvh">
-      <AppHeader title={`${s.number}. ${s.title}`} back />
+      <AppHeader title={`${s.number}. ${s.title}`} back sectionId="thinking-memory" />
       <main className="mx-auto max-w-2xl px-4 py-10">
         <div className={`flex flex-col items-center rounded-2xl border-2 border-border p-8 text-center ${t.bg}`}>
           <span className={`flex h-20 w-20 items-center justify-center rounded-2xl bg-card ${t.icon}`}>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SectionProgressStrip } from "@/components/StudyProgress";
 import { useParticipantSession } from "@/components/ParticipantSession";
 import { MENTAL_HEALTH_ASSESSMENTS, isMentalHealthComplete } from "@/lib/mental-health";
 
@@ -60,6 +61,7 @@ export function MentalHealthAssessment() {
             <Link to="/main-menu" aria-label="Home — Main Menu" title="Main Menu"><Home /></Link>
           </Button>
         </div>
+        <SectionProgressStrip sectionId="mental-health" />
         <div className="flex h-1.5 gap-0.5" aria-hidden="true">
           {assessment.questions.map((question, index) => <span key={question} className={`flex-1 ${data?.[assessment.key][index] != null ? "bg-tint-green-strong" : "bg-secondary"}`} />)}
         </div>

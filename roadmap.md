@@ -17,3 +17,8 @@
 - [x] Add the exact 12 statements with numeric 1–5 responses and accessible step navigation.
 - [x] Persist responses per participant and show completion only when all 12 are answered.
 - [x] Test validation, persistence, navigation, and the complete flow on phone and desktop.
+
+## Live study progress
+- [x] Add shared validated progress counts for every section and the active study total.
+- [x] Display percentages and answered/remaining counts on the Main Menu and all section headers.
+- [x] Verify calculation rules, saved-answer updates, navigation, reloads, and phone/desktop layouts.

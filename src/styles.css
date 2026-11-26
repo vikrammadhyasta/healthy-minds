@@ -147,3 +147,15 @@
   font-size: 1.375rem;
   font-weight: 700;
 }
+
+.study-progress {
+  appearance: none;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--secondary);
+  color: var(--primary);
+}
+.study-progress::-webkit-progress-bar { background: var(--secondary); }
+.study-progress::-webkit-progress-value { background: var(--primary); }
+.study-progress::-moz-progress-bar { background: var(--primary); }

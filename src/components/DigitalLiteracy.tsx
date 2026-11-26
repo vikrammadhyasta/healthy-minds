@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SectionProgressStrip } from "@/components/StudyProgress";
 import { useParticipantSession } from "@/components/ParticipantSession";
 import { DIGITAL_LITERACY_QUESTIONS, digitalAnswerError, isDigitalLiteracyComplete } from "@/lib/digital-literacy";
 
@@ -54,6 +55,7 @@ export function DigitalLiteracy() {
           </div>
           <Button asChild variant="ghost" size="icon" className="h-14 w-14 shrink-0 text-primary [&_svg]:size-7"><Link to="/main-menu" aria-label="Home — Main Menu" title="Main Menu"><Home /></Link></Button>
         </div>
+        <SectionProgressStrip sectionId="digital-literacy" />
         <div className="flex h-1.5 gap-0.5" aria-hidden="true">{DIGITAL_LITERACY_QUESTIONS.map((item, index) => <span key={item.title} className={`flex-1 ${digitalAnswerError(index, data?.answers[index]) === null ? "bg-tint-orange-strong" : "bg-secondary"}`} />)}</div>
       </header>
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 py-7 sm:px-6 sm:py-10">

@@ -36,3 +36,4 @@ use the editor.
 - Keep mental health definitions and answer validation in a browser-safe module, with fixed-length nullable response arrays; null distinguishes unanswered items from numeric zero.
 - Persist mental health responses by participant ID and the assessment cursor in the root session; migrate the response key on ID regeneration so existing drafts stay attached to the participant.
 - Keep digital literacy definitions and draft validation browser-safe; persist its 13 selections, conditional text, and cursor in the root session and migrate keyed responses on ID regeneration to retain participant drafts.
+- Derive all menu and section progress through the browser-safe study-progress utility from the root session, reusing field validators; this keeps saved drafts, percentages, remaining counts, and completion badges consistent without additional persisted counters.

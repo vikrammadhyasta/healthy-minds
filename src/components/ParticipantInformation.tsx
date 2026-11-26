@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Home, RefreshCw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SectionProgressStrip } from "@/components/StudyProgress";
 import { useParticipantSession } from "@/components/ParticipantSession";
 import { fieldError, isParticipantComplete, PARTICIPANT_QUESTIONS } from "@/lib/participant-info";
 
@@ -55,6 +56,7 @@ export function ParticipantInformation() {
             <Link to="/main-menu" aria-label="Home — Main Menu" title="Main Menu"><Home /></Link>
           </Button>
         </div>
+        <SectionProgressStrip sectionId="participant-info" />
         <div className="grid h-1.5 grid-cols-13 gap-0.5" aria-hidden="true">
           {PARTICIPANT_QUESTIONS.map((q, index) => <span key={q.key} className={index <= step ? "bg-primary" : "bg-secondary"} />)}
         </div>

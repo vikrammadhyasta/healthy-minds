@@ -3,10 +3,8 @@ import { ArrowRight, ChevronRight, CircleCheck } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { SECTIONS, TINT_CLASSES } from "@/lib/sections";
 import { useParticipantSession } from "@/components/ParticipantSession";
-import { isParticipantComplete } from "@/lib/participant-info";
-import { isMentalHealthComplete } from "@/lib/mental-health";
-import { isDigitalLiteracyComplete } from "@/lib/digital-literacy";
-import { isAppFeedbackComplete } from "@/lib/app-feedback";
+import { StudyProgress } from "@/components/StudyProgress";
+import { calculateStudyProgress, type ProgressSectionId } from "@/lib/study-progress";
 
 export const Route = createFileRoute("/main-menu")({
   head: () => ({
@@ -24,19 +22,18 @@ export const Route = createFileRoute("/main-menu")({
 
 function MainMenu() {
   const { session } = useParticipantSession();
-  const participantComplete = session ? isParticipantComplete(session.participantInfo) : false;
-  const mentalHealthComplete = isMentalHealthComplete(session?.mentalHealthByParticipantId[session.participantInfo.participantId]);
-  const digitalLiteracyComplete = isDigitalLiteracyComplete(session?.digitalLiteracyByParticipantId[session.participantInfo.participantId]);
-  const appFeedbackComplete = isAppFeedbackComplete(session?.appFeedbackByParticipantId[session.participantInfo.participantId]);
+  const progress = calculateStudyProgress(session);
   return (
     <div className="min-h-dvh">
       <AppHeader title="Main Menu" />
       <main className="mx-auto max-w-2xl px-4 py-6">
-        <p className="mb-5 text-xl text-muted-foreground">Tap a section to begin.</p>
+        <div className="mb-6 border-b-2 border-border pb-6"><StudyProgress overall /></div>
         <ul className="flex flex-col gap-4">
           {SECTIONS.map((s) => {
             const t = TINT_CLASSES[s.tint];
             const Icon = s.icon;
+             const sectionId = s.id as ProgressSectionId;
+             const sectionProgress = progress.sections[sectionId];
             return (
               <li key={s.id}>
                 <Link
@@ -47,20 +44,16 @@ function MainMenu() {
                   <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-card ${t.icon}`}>
                     <Icon size={38} strokeWidth={2.2} />
                   </span>
-                  <span className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <span className="block text-xl font-bold leading-snug text-foreground">
                       {s.number}. {s.title}
                     </span>
-                    {s.optional && (
-                      <span className="mt-1 inline-block rounded-full bg-card px-3 py-0.5 text-base text-muted-foreground">
-                        Optional / Skipped for now
-                      </span>
-                    )}
-                    {((s.id === "participant-info" && participantComplete) || (s.id === "mental-health" && mentalHealthComplete) || (s.id === "digital-literacy" && digitalLiteracyComplete) || (s.id === "app-feedback" && appFeedbackComplete)) && (
+                    <StudyProgress sectionId={sectionId} compact />
+                    {sectionProgress.total > 0 && sectionProgress.answered === sectionProgress.total && (
                       <span className="mt-1 flex items-center gap-2 text-lg font-bold text-tint-green-strong"><CircleCheck size={22} /> Completed</span>
                     )}
-                  </span>
-                  <ChevronRight size={30} className="text-foreground" aria-hidden />
+                  </div>
+                  <ChevronRight size={30} className="shrink-0 text-foreground" aria-hidden />
                 </Link>
               </li>
             );

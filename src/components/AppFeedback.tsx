@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SectionProgressStrip } from "@/components/StudyProgress";
 import { useParticipantSession } from "@/components/ParticipantSession";
 import {
   APP_FEEDBACK_INSTRUCTION,
@@ -72,6 +73,7 @@ export function AppFeedback() {
             <Link to="/main-menu" aria-label="Home — Main Menu" title="Main Menu"><Home /></Link>
           </Button>
         </div>
+        <SectionProgressStrip sectionId="app-feedback" />
         <div className="flex h-1.5 gap-0.5" aria-hidden="true">
           {APP_FEEDBACK_STATEMENTS.map((item, index) => (
             <span key={item} className={`flex-1 ${data?.answers[index] != null ? "bg-tint-pink-strong" : "bg-secondary"}`} />

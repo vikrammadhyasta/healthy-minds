@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Home } from "lucide-react";
 import { Logo } from "./Logo";
+import { SectionProgressStrip } from "./StudyProgress";
+import type { ProgressSectionId } from "@/lib/study-progress";
 
-export function AppHeader({ title, back }: { title: string; back?: boolean }) {
+export function AppHeader({ title, back, sectionId }: { title: string; back?: boolean; sectionId?: ProgressSectionId }) {
   return (
     <header className="sticky top-0 z-10 border-b-2 border-border bg-card">
       <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
@@ -18,6 +20,7 @@ export function AppHeader({ title, back }: { title: string; back?: boolean }) {
           <Home size={30} />
         </Link>
       </div>
+      {sectionId && <SectionProgressStrip sectionId={sectionId} />}
     </header>
   );
 }
