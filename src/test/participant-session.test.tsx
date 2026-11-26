@@ -40,6 +40,37 @@ describe("Participant session persistence", () => {
     expect(hook.result.current.session?.digitalLiteracyPosition).toEqual({ step: 0, view: "question" });
   });
 
+  it("persists App Feedback numeric answers and navigation under the participant ID", () => {
+    const first = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
+    const id = first.result.current.session?.participantInfo.participantId;
+    if (!id) throw new Error("Missing participant ID");
+    act(() => first.result.current.setAppFeedbackAnswer(0, 1));
+    act(() => first.result.current.setAppFeedbackAnswer(11, 5));
+    act(() => first.result.current.setAppFeedbackPosition({ step: 11, view: "question" }));
+    first.unmount();
+    const restored = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
+    expect(restored.result.current.session?.appFeedbackByParticipantId[id]?.answers[0]).toBe(1);
+    expect(restored.result.current.session?.appFeedbackByParticipantId[id]?.answers[11]).toBe(5);
+    expect(restored.result.current.session?.appFeedbackPosition).toEqual({ step: 11, view: "question" });
+  });
+
+  it("migrates App Feedback responses on ID regeneration and rejects invalid values", () => {
+    const hook = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
+    const oldId = hook.result.current.session?.participantInfo.participantId;
+    if (!oldId) throw new Error("Missing participant ID");
+    act(() => hook.result.current.setAppFeedbackAnswer(0, 4));
+    act(() => hook.result.current.setAppFeedbackAnswer(1, 0));
+    act(() => hook.result.current.setAppFeedbackAnswer(12, 5));
+    act(() => hook.result.current.setAppFeedbackPosition({ step: 12, view: "question" }));
+    act(() => hook.result.current.regenerateId());
+    const newId = hook.result.current.session?.participantInfo.participantId;
+    if (!newId) throw new Error("Missing regenerated participant ID");
+    expect(hook.result.current.session?.appFeedbackByParticipantId[newId]?.answers[0]).toBe(4);
+    expect(hook.result.current.session?.appFeedbackByParticipantId[newId]?.answers[1]).toBeNull();
+    expect(hook.result.current.session?.appFeedbackByParticipantId[oldId]).toBeUndefined();
+    expect(hook.result.current.session?.appFeedbackPosition).toEqual({ step: 0, view: "question" });
+  });
+
   it("persists mental health answers under the active ID and restores the cursor", () => {
     const first = renderHook(useParticipantSession, { wrapper: ParticipantSessionProvider });
     const id = first.result.current.session?.participantInfo.participantId;

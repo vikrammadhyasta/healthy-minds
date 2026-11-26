@@ -12,3 +12,8 @@
 - [x] Add the exact 13 questions with multi-select and conditional text inputs.
 - [x] Persist responses and progress per participant; show validated completion on Main Menu.
 - [x] Test validation, persistence, and the complete flow on phone and desktop.
+
+## App Feedback
+- [x] Add the exact 12 statements with numeric 1–5 responses and accessible step navigation.
+- [x] Persist responses per participant and show completion only when all 12 are answered.
+- [x] Test validation, persistence, navigation, and the complete flow on phone and desktop.

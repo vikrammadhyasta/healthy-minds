@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { emptyParticipantInfo, generateParticipantId, parseParticipantSession, PARTICIPANT_STORAGE_KEY, participantInfoSchema, type ParticipantField, type ParticipantSession } from "@/lib/participant-info";
 import { emptyMentalHealthData, mentalHealthDataSchema, mentalHealthPositionSchema, MENTAL_HEALTH_ASSESSMENTS, type MentalHealthGroup, type MentalHealthPosition } from "@/lib/mental-health";
 import { emptyDigitalLiteracyData, digitalLiteracyDataSchema, digitalLiteracyPositionSchema, type DigitalLiteracyAnswer, type DigitalLiteracyPosition } from "@/lib/digital-literacy";
+import { emptyAppFeedbackData, appFeedbackDataSchema, appFeedbackPositionSchema, type AppFeedbackAnswer, type AppFeedbackPosition } from "@/lib/app-feedback";
 
 interface SessionContext {
   session: ParticipantSession | null;
@@ -13,6 +14,8 @@ interface SessionContext {
   setMentalHealthPosition: (position: MentalHealthPosition) => void;
   setDigitalLiteracyAnswer: (step: number, answer: DigitalLiteracyAnswer) => void;
   setDigitalLiteracyPosition: (position: DigitalLiteracyPosition) => void;
+  setAppFeedbackAnswer: (step: number, value: AppFeedbackAnswer) => void;
+  setAppFeedbackPosition: (position: AppFeedbackPosition) => void;
 }
 
 const Context = createContext<SessionContext | null>(null);
@@ -29,7 +32,7 @@ export function ParticipantSessionProvider({ children }: { children: ReactNode }
     } catch {
       setStorageError(true);
     }
-    const initial: ParticipantSession = saved ?? { participantInfo: emptyParticipantInfo(generateParticipantId()), submitted: false, step: 0, mentalHealthByParticipantId: {}, mentalHealthPosition: { group: 0, step: 0, view: "intro" }, digitalLiteracyByParticipantId: {}, digitalLiteracyPosition: { step: 0, view: "question" } };
+    const initial: ParticipantSession = saved ?? { participantInfo: emptyParticipantInfo(generateParticipantId()), submitted: false, step: 0, mentalHealthByParticipantId: {}, mentalHealthPosition: { group: 0, step: 0, view: "intro" }, digitalLiteracyByParticipantId: {}, digitalLiteracyPosition: { step: 0, view: "question" }, appFeedbackByParticipantId: {}, appFeedbackPosition: { step: 0, view: "question" } };
     setSession(initial);
     try {
       localStorage.setItem(PARTICIPANT_STORAGE_KEY, JSON.stringify(initial));
@@ -70,7 +73,11 @@ export function ParticipantSessionProvider({ children }: { children: ReactNode }
     const digitalAnswers = digitalLiteracyByParticipantId[oldId];
     delete digitalLiteracyByParticipantId[oldId];
     if (digitalAnswers) digitalLiteracyByParticipantId[participantId] = digitalAnswers;
-    persist({ ...session, participantInfo: { ...session.participantInfo, participantId }, mentalHealthByParticipantId, digitalLiteracyByParticipantId });
+    const appFeedbackByParticipantId = { ...session.appFeedbackByParticipantId };
+    const feedbackAnswers = appFeedbackByParticipantId[oldId];
+    delete appFeedbackByParticipantId[oldId];
+    if (feedbackAnswers) appFeedbackByParticipantId[participantId] = feedbackAnswers;
+    persist({ ...session, participantInfo: { ...session.participantInfo, participantId }, mentalHealthByParticipantId, digitalLiteracyByParticipantId, appFeedbackByParticipantId });
   }
 
   function setMentalHealthAnswer(group: MentalHealthGroup, step: number, value: string | number) {
@@ -101,7 +108,19 @@ export function ParticipantSessionProvider({ children }: { children: ReactNode }
     if (session && digitalLiteracyPositionSchema.safeParse(position).success) persist({ ...session, digitalLiteracyPosition: position });
   }
 
-  return <Context.Provider value={{ session, storageError, setAnswer, setStep, regenerateId, setMentalHealthAnswer, setMentalHealthPosition, setDigitalLiteracyAnswer, setDigitalLiteracyPosition }}>{children}</Context.Provider>;
+  function setAppFeedbackAnswer(step: number, value: AppFeedbackAnswer) {
+    if (!session || session.submitted || !Number.isInteger(step) || step < 0 || step > 11) return;
+    const id = session.participantInfo.participantId;
+    const data = session.appFeedbackByParticipantId[id] ?? emptyAppFeedbackData();
+    const result = appFeedbackDataSchema.safeParse({ answers: data.answers.map((answer, index) => index === step ? value : answer) });
+    if (result.success) persist({ ...session, appFeedbackByParticipantId: { ...session.appFeedbackByParticipantId, [id]: result.data } });
+  }
+
+  function setAppFeedbackPosition(position: AppFeedbackPosition) {
+    if (session && appFeedbackPositionSchema.safeParse(position).success) persist({ ...session, appFeedbackPosition: position });
+  }
+
+  return <Context.Provider value={{ session, storageError, setAnswer, setStep, regenerateId, setMentalHealthAnswer, setMentalHealthPosition, setDigitalLiteracyAnswer, setDigitalLiteracyPosition, setAppFeedbackAnswer, setAppFeedbackPosition }}>{children}</Context.Provider>;
 }
 
 export function useParticipantSession() {

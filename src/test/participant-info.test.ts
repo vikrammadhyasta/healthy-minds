@@ -58,7 +58,7 @@ describe("Participant Information rules", () => {
 
   it("restores ID, answers, step and submission lock from the stored session", () => {
     const saved = { participantInfo: filled, step: 12, submitted: true };
-    expect(parseParticipantSession(JSON.stringify(saved))).toEqual({ ...saved, mentalHealthByParticipantId: {}, mentalHealthPosition: { group: 0, step: 0, view: "intro" }, digitalLiteracyByParticipantId: {}, digitalLiteracyPosition: { step: 0, view: "question" } });
+    expect(parseParticipantSession(JSON.stringify(saved))).toEqual({ ...saved, mentalHealthByParticipantId: {}, mentalHealthPosition: { group: 0, step: 0, view: "intro" }, digitalLiteracyByParticipantId: {}, digitalLiteracyPosition: { step: 0, view: "question" }, appFeedbackByParticipantId: {}, appFeedbackPosition: { step: 0, view: "question" } });
     expect(parseParticipantSession("invalid json")).toBeNull();
     expect(parseParticipantSession(JSON.stringify({ ...saved, participantInfo: { ...filled, studyArea: "Unknown" } }))).toBeNull();
   });

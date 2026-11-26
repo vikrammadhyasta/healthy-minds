@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { mentalHealthDataSchema, mentalHealthPositionSchema } from "./mental-health";
 import { digitalLiteracyDataSchema, digitalLiteracyPositionSchema } from "./digital-literacy";
+import { appFeedbackDataSchema, appFeedbackPositionSchema } from "./app-feedback";
 
 export const PARTICIPANT_STORAGE_KEY = "healthy-minds-session";
 export const ID_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -86,6 +87,8 @@ export const participantSessionSchema = z.object({
   mentalHealthPosition: mentalHealthPositionSchema.default({ group: 0, step: 0, view: "intro" }),
   digitalLiteracyByParticipantId: z.record(digitalLiteracyDataSchema).default({}),
   digitalLiteracyPosition: digitalLiteracyPositionSchema.default({ step: 0, view: "question" }),
+  appFeedbackByParticipantId: z.record(appFeedbackDataSchema).default({}),
+  appFeedbackPosition: appFeedbackPositionSchema.default({ step: 0, view: "question" }),
 });
 export type ParticipantSession = z.infer<typeof participantSessionSchema>;
 
