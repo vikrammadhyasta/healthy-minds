@@ -27,7 +27,7 @@ function LanguageSelect() {
       </div>
       <h2 className="mt-14 text-center text-3xl font-bold">Please select your language</h2>
       <div className="mt-8 flex flex-col gap-5">
-        <Link to="/main-menu" className="btn-big min-h-16 bg-primary text-2xl text-primary-foreground shadow-card hover:opacity-90">
+        <Link to="/consent" className="btn-big min-h-16 bg-primary text-2xl text-primary-foreground shadow-card hover:opacity-90">
           English
         </Link>
       </div>

@@ -16,9 +16,25 @@ interface SessionContext {
   setDigitalLiteracyPosition: (position: DigitalLiteracyPosition) => void;
   setAppFeedbackAnswer: (step: number, value: AppFeedbackAnswer) => void;
   setAppFeedbackPosition: (position: AppFeedbackPosition) => void;
+  markSubmitted: () => void;
+  startNewParticipant: () => void;
 }
 
 const Context = createContext<SessionContext | null>(null);
+
+function createInitialSession(): ParticipantSession {
+  return {
+    participantInfo: emptyParticipantInfo(generateParticipantId()),
+    submitted: false,
+    step: 0,
+    mentalHealthByParticipantId: {},
+    mentalHealthPosition: { group: 0, step: 0, view: "intro" },
+    digitalLiteracyByParticipantId: {},
+    digitalLiteracyPosition: { step: 0, view: "question" },
+    appFeedbackByParticipantId: {},
+    appFeedbackPosition: { step: 0, view: "question" },
+  };
+}
 
 export function ParticipantSessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<ParticipantSession | null>(null);
@@ -32,7 +48,7 @@ export function ParticipantSessionProvider({ children }: { children: ReactNode }
     } catch {
       setStorageError(true);
     }
-    const initial: ParticipantSession = saved ?? { participantInfo: emptyParticipantInfo(generateParticipantId()), submitted: false, step: 0, mentalHealthByParticipantId: {}, mentalHealthPosition: { group: 0, step: 0, view: "intro" }, digitalLiteracyByParticipantId: {}, digitalLiteracyPosition: { step: 0, view: "question" }, appFeedbackByParticipantId: {}, appFeedbackPosition: { step: 0, view: "question" } };
+    const initial = saved ?? createInitialSession();
     setSession(initial);
     try {
       localStorage.setItem(PARTICIPANT_STORAGE_KEY, JSON.stringify(initial));
@@ -120,7 +136,15 @@ export function ParticipantSessionProvider({ children }: { children: ReactNode }
     if (session && appFeedbackPositionSchema.safeParse(position).success) persist({ ...session, appFeedbackPosition: position });
   }
 
-  return <Context.Provider value={{ session, storageError, setAnswer, setStep, regenerateId, setMentalHealthAnswer, setMentalHealthPosition, setDigitalLiteracyAnswer, setDigitalLiteracyPosition, setAppFeedbackAnswer, setAppFeedbackPosition }}>{children}</Context.Provider>;
+  function markSubmitted() {
+    if (session && !session.submitted) persist({ ...session, submitted: true });
+  }
+
+  function startNewParticipant() {
+    persist(createInitialSession());
+  }
+
+  return <Context.Provider value={{ session, storageError, setAnswer, setStep, regenerateId, setMentalHealthAnswer, setMentalHealthPosition, setDigitalLiteracyAnswer, setDigitalLiteracyPosition, setAppFeedbackAnswer, setAppFeedbackPosition, markSubmitted, startNewParticipant }}>{children}</Context.Provider>;
 }
 
 export function useParticipantSession() {

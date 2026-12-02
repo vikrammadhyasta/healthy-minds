@@ -10,13 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ConsentRouteImport } from './routes/consent'
 import { Route as MainMenuRouteImport } from './routes/main-menu'
 import { Route as ReviewRouteImport } from './routes/review'
+import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as SectionSectionIdRouteImport } from './routes/section.$sectionId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsentRoute = ConsentRouteImport.update({
+  id: '/consent',
+  path: '/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MainMenuRoute = MainMenuRouteImport.update({
@@ -29,6 +36,11 @@ const ReviewRoute = ReviewRouteImport.update({
   path: '/review',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ThankYouRoute = ThankYouRouteImport.update({
+  id: '/thank-you',
+  path: '/thank-you',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SectionSectionIdRoute = SectionSectionIdRouteImport.update({
   id: '/section/$sectionId',
   path: '/section/$sectionId',
@@ -37,35 +49,62 @@ const SectionSectionIdRoute = SectionSectionIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/consent': typeof ConsentRoute
   '/main-menu': typeof MainMenuRoute
   '/review': typeof ReviewRoute
+  '/thank-you': typeof ThankYouRoute
   '/section/$sectionId': typeof SectionSectionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/consent': typeof ConsentRoute
   '/main-menu': typeof MainMenuRoute
   '/review': typeof ReviewRoute
+  '/thank-you': typeof ThankYouRoute
   '/section/$sectionId': typeof SectionSectionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/consent': typeof ConsentRoute
   '/main-menu': typeof MainMenuRoute
   '/review': typeof ReviewRoute
+  '/thank-you': typeof ThankYouRoute
   '/section/$sectionId': typeof SectionSectionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/main-menu' | '/review' | '/section/$sectionId'
+  fullPaths:
+    | '/'
+    | '/consent'
+    | '/main-menu'
+    | '/review'
+    | '/thank-you'
+    | '/section/$sectionId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/main-menu' | '/review' | '/section/$sectionId'
-  id: '__root__' | '/' | '/main-menu' | '/review' | '/section/$sectionId'
+  to:
+    | '/'
+    | '/consent'
+    | '/main-menu'
+    | '/review'
+    | '/thank-you'
+    | '/section/$sectionId'
+  id:
+    | '__root__'
+    | '/'
+    | '/consent'
+    | '/main-menu'
+    | '/review'
+    | '/thank-you'
+    | '/section/$sectionId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ConsentRoute: typeof ConsentRoute
   MainMenuRoute: typeof MainMenuRoute
   ReviewRoute: typeof ReviewRoute
+  ThankYouRoute: typeof ThankYouRoute
   SectionSectionIdRoute: typeof SectionSectionIdRoute
 }
 
@@ -76,6 +115,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consent': {
+      id: '/consent'
+      path: '/consent'
+      fullPath: '/consent'
+      preLoaderRoute: typeof ConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/main-menu': {
@@ -92,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/thank-you': {
+      id: '/thank-you'
+      path: '/thank-you'
+      fullPath: '/thank-you'
+      preLoaderRoute: typeof ThankYouRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/section/$sectionId': {
       id: '/section/$sectionId'
       path: '/section/$sectionId'
@@ -104,8 +157,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ConsentRoute: ConsentRoute,
   MainMenuRoute: MainMenuRoute,
   ReviewRoute: ReviewRoute,
+  ThankYouRoute: ThankYouRoute,
   SectionSectionIdRoute: SectionSectionIdRoute,
 }
 export const routeTree = rootRouteImport

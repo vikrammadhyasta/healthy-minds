@@ -22,3 +22,9 @@
 - [x] Add shared validated progress counts for every section and the active study total.
 - [x] Display percentages and answered/remaining counts on the Main Menu and all section headers.
 - [x] Verify calculation rules, saved-answer updates, navigation, reloads, and phone/desktop layouts.
+
+## Consent, review, and completion
+- [x] Add consent before the Main Menu and a five-section review with Edit links.
+- [x] Block incomplete submissions and assemble the structured local JSON payload.
+- [x] Lock submitted answers, show the completion screen, and reset for a new participant.
+- [x] Verify consent, incomplete review, complete submission, persistence, and new-participant reset in the browser.
