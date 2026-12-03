@@ -14,6 +14,8 @@ import { Route as ConsentRouteImport } from './routes/consent'
 import { Route as MainMenuRouteImport } from './routes/main-menu'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
+import { Route as ResearcherDashboardRouteImport } from './routes/researcher.dashboard'
+import { Route as ResearcherLoginRouteImport } from './routes/researcher.login'
 import { Route as SectionSectionIdRouteImport } from './routes/section.$sectionId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +43,16 @@ const ThankYouRoute = ThankYouRouteImport.update({
   path: '/thank-you',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResearcherDashboardRoute = ResearcherDashboardRouteImport.update({
+  id: '/researcher/dashboard',
+  path: '/researcher/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResearcherLoginRoute = ResearcherLoginRouteImport.update({
+  id: '/researcher/login',
+  path: '/researcher/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SectionSectionIdRoute = SectionSectionIdRouteImport.update({
   id: '/section/$sectionId',
   path: '/section/$sectionId',
@@ -53,6 +65,8 @@ export interface FileRoutesByFullPath {
   '/main-menu': typeof MainMenuRoute
   '/review': typeof ReviewRoute
   '/thank-you': typeof ThankYouRoute
+  '/researcher/dashboard': typeof ResearcherDashboardRoute
+  '/researcher/login': typeof ResearcherLoginRoute
   '/section/$sectionId': typeof SectionSectionIdRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +75,8 @@ export interface FileRoutesByTo {
   '/main-menu': typeof MainMenuRoute
   '/review': typeof ReviewRoute
   '/thank-you': typeof ThankYouRoute
+  '/researcher/dashboard': typeof ResearcherDashboardRoute
+  '/researcher/login': typeof ResearcherLoginRoute
   '/section/$sectionId': typeof SectionSectionIdRoute
 }
 export interface FileRoutesById {
@@ -70,6 +86,8 @@ export interface FileRoutesById {
   '/main-menu': typeof MainMenuRoute
   '/review': typeof ReviewRoute
   '/thank-you': typeof ThankYouRoute
+  '/researcher/dashboard': typeof ResearcherDashboardRoute
+  '/researcher/login': typeof ResearcherLoginRoute
   '/section/$sectionId': typeof SectionSectionIdRoute
 }
 export interface FileRouteTypes {
@@ -80,6 +98,8 @@ export interface FileRouteTypes {
     | '/main-menu'
     | '/review'
     | '/thank-you'
+    | '/researcher/dashboard'
+    | '/researcher/login'
     | '/section/$sectionId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -88,6 +108,8 @@ export interface FileRouteTypes {
     | '/main-menu'
     | '/review'
     | '/thank-you'
+    | '/researcher/dashboard'
+    | '/researcher/login'
     | '/section/$sectionId'
   id:
     | '__root__'
@@ -96,6 +118,8 @@ export interface FileRouteTypes {
     | '/main-menu'
     | '/review'
     | '/thank-you'
+    | '/researcher/dashboard'
+    | '/researcher/login'
     | '/section/$sectionId'
   fileRoutesById: FileRoutesById
 }
@@ -105,6 +129,8 @@ export interface RootRouteChildren {
   MainMenuRoute: typeof MainMenuRoute
   ReviewRoute: typeof ReviewRoute
   ThankYouRoute: typeof ThankYouRoute
+  ResearcherDashboardRoute: typeof ResearcherDashboardRoute
+  ResearcherLoginRoute: typeof ResearcherLoginRoute
   SectionSectionIdRoute: typeof SectionSectionIdRoute
 }
 
@@ -145,6 +171,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ThankYouRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/researcher/dashboard': {
+      id: '/researcher/dashboard'
+      path: '/researcher/dashboard'
+      fullPath: '/researcher/dashboard'
+      preLoaderRoute: typeof ResearcherDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/researcher/login': {
+      id: '/researcher/login'
+      path: '/researcher/login'
+      fullPath: '/researcher/login'
+      preLoaderRoute: typeof ResearcherLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/section/$sectionId': {
       id: '/section/$sectionId'
       path: '/section/$sectionId'
@@ -161,6 +201,8 @@ const rootRouteChildren: RootRouteChildren = {
   MainMenuRoute: MainMenuRoute,
   ReviewRoute: ReviewRoute,
   ThankYouRoute: ThankYouRoute,
+  ResearcherDashboardRoute: ResearcherDashboardRoute,
+  ResearcherLoginRoute: ResearcherLoginRoute,
   SectionSectionIdRoute: SectionSectionIdRoute,
 }
 export const routeTree = rootRouteImport

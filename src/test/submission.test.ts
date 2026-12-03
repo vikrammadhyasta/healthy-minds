@@ -3,7 +3,7 @@ import { emptyParticipantInfo, participantSessionSchema, type ParticipantSession
 import { emptyMentalHealthData } from "@/lib/mental-health";
 import { DIGITAL_LITERACY_QUESTIONS, emptyDigitalLiteracyData } from "@/lib/digital-literacy";
 import { emptyAppFeedbackData } from "@/lib/app-feedback";
-import { getIncompleteRequiredSections, submitSurveyPayload } from "@/lib/submission";
+import { getIncompleteRequiredSections, buildSurveyPayload } from "@/lib/submission";
 
 const id = "HM-234567";
 
@@ -38,13 +38,15 @@ describe("Survey submission", () => {
   });
 
   it("blocks submission until all four required sections are complete", () => {
-    expect(() => submitSurveyPayload(participantSessionSchema.parse({ participantInfo: emptyParticipantInfo(id) }))).toThrow("Required sections are incomplete");
+    expect(() => buildSurveyPayload(participantSessionSchema.parse({ participantInfo: emptyParticipantInfo(id) }))).toThrow("Required sections are incomplete");
   });
 
   it("assembles the six requested JSON fields with the supplied timestamp", () => {
-    const payload = submitSurveyPayload(completeSession(), "2026-12-02T18:00:00.000Z");
-    expect(Object.keys(payload)).toEqual(["participantId", "submittedAt", "participantInfo", "mentalHealth", "digitalLiteracy", "appFeedback"]);
+    const payload = buildSurveyPayload(completeSession(), "2026-12-02T18:00:00.000Z");
+    expect(Object.keys(payload)).toEqual(["participantId", "submittedAt", "consentAccepted", "language", "participantInfo", "mentalHealth", "digitalLiteracy", "appFeedback"]);
     expect(payload.participantId).toBe(id);
+    expect(payload.consentAccepted).toBe(true);
+    expect(payload.language).toBe("en");
     expect(payload.submittedAt).toBe("2026-12-02T18:00:00.000Z");
     expect(payload.participantInfo.age).toBe("65");
     expect(payload.mentalHealth.gad7).toHaveLength(7);

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { AlertTriangle, ArrowLeft, CircleCheck, Pencil, Send } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CircleCheck, Loader2, Pencil, Send } from "lucide-react";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { SECTIONS, TINT_CLASSES } from "@/lib/sections";
@@ -25,18 +25,27 @@ function Review() {
   const { session, storageError, markSubmitted } = useParticipantSession();
   const navigate = useNavigate();
   const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const progress = calculateStudyProgress(session);
   const incomplete = getIncompleteRequiredSections(session);
   const incompleteTitles = incomplete.map((id) => SECTIONS.find((section) => section.id === id)?.title ?? id);
 
-  function handleSubmit() {
-    if (!session || session.submitted) return;
+  async function handleSubmit() {
+    if (!session || session.submitted || submitting) return;
+    if (getIncompleteRequiredSections(session).length > 0) {
+      setSubmitError("Please complete all required sections before submitting.");
+      return;
+    }
+    setSubmitError("");
+    setSubmitting(true);
     try {
-      submitSurveyPayload(session);
+      await submitSurveyPayload(session);
       markSubmitted();
       void navigate({ to: "/thank-you" });
     } catch {
-      setSubmitError("Please complete all required sections before submitting.");
+      setSubmitError("We could not send your answers. Please check the internet connection and press Submit again. Your answers are still saved.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -94,8 +103,8 @@ function Review() {
         {(submitError || storageError) && <p role="alert" className="mt-5 text-lg font-bold text-destructive">{submitError || "Your browser could not save this session. Please check your browser storage settings."}</p>}
         {session?.submitted && <p className="mt-6 text-center text-xl font-bold text-tint-green-strong">These responses have already been submitted.</p>}
 
-        <button type="button" onClick={handleSubmit} disabled={!session || session.submitted || incomplete.length > 0} className="btn-big mt-8 min-h-16 w-full bg-tint-green-strong text-xl text-card shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
-          <Send size={28} aria-hidden /> {session?.submitted ? "Responses Submitted" : "Submit All Data"}
+        <button type="button" onClick={handleSubmit} disabled={!session || session.submitted || submitting || incomplete.length > 0} aria-busy={submitting} className="btn-big mt-8 min-h-16 w-full bg-tint-green-strong text-xl text-card shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+          {submitting ? <Loader2 size={28} className="animate-spin" aria-hidden /> : <Send size={28} aria-hidden />} {session?.submitted ? "Responses Submitted" : submitting ? "Sending…" : "Submit All Data"}
         </button>
         <Link to="/main-menu" className="btn-big mt-5 min-h-14 w-full border-2 border-primary bg-card text-primary hover:bg-secondary">
           <ArrowLeft size={28} aria-hidden /> Back to Main Menu

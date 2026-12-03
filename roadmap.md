@@ -28,3 +28,7 @@
 - [x] Block incomplete submissions and assemble the structured local JSON payload.
 - [x] Lock submitted answers, show the completion screen, and reset for a new participant.
 - [x] Verify consent, incomplete review, complete submission, persistence, and new-participant reset in the browser.
+
+## Researcher portal & API
+- [x] API client with mock fallback, async submission with loading/error.
+- [x] Researcher login, protected dashboard, filters, detail drawer, CSV/XLSX export.

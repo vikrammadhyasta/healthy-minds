@@ -37,3 +37,8 @@ use the editor.
 - Persist mental health responses by participant ID and the assessment cursor in the root session; migrate the response key on ID regeneration so existing drafts stay attached to the participant.
 - Keep digital literacy definitions and draft validation browser-safe; persist its 13 selections, conditional text, and cursor in the root session and migrate keyed responses on ID regeneration to retain participant drafts.
 - Derive all menu and section progress through the browser-safe study-progress utility from the root session, reusing field validators; this keeps saved drafts, percentages, remaining counts, and completion badges consistent without additional persisted counters.
+
+## Backend API & researcher portal
+- All FastAPI calls go through src/lib/api-client.ts (VITE_API_BASE_URL); it falls back to mock data when VITE_USE_MOCK_API is "true" or the backend is unreachable, so the preview works without the local server.
+- Participant submission marks the session submitted only after POST /api/v1/submissions succeeds (or mock); answers stay locally saved on failure.
+- Researcher JWT lives in localStorage ("healthy-minds-researcher-token"); /researcher/dashboard guards client-side after hydration since the token is browser-only. Clinical scores are computed in src/lib/scoring.ts (GDS-15 reverse-coded items 1,5,7,11,13).

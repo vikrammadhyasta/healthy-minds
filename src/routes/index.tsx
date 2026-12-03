@@ -31,6 +31,9 @@ function LanguageSelect() {
           English
         </Link>
       </div>
+      <footer className="mt-16 text-center">
+        <Link to="/researcher/login" className="text-base text-muted-foreground underline-offset-4 hover:underline">Researcher Login</Link>
+      </footer>
     </main>
   );
 }

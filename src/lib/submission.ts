@@ -1,4 +1,5 @@
 import type { ParticipantSession } from "./participant-info";
+import { postSubmission } from "./api-client";
 import { calculateStudyProgress, type ActiveSectionId } from "./study-progress";
 
 export const REQUIRED_SECTION_IDS = ["participant-info", "mental-health", "digital-literacy", "app-feedback"] as const satisfies readonly ActiveSectionId[];
@@ -15,7 +16,7 @@ export function getIncompleteRequiredSections(session: ParticipantSession | null
  * Assemble the frontend-only submission. A future backend can send this object
  * unchanged with POST /api/v1/submissions.
  */
-export function submitSurveyPayload(session: ParticipantSession, submittedAt = new Date().toISOString()) {
+export function buildSurveyPayload(session: ParticipantSession, submittedAt = new Date().toISOString()) {
   const incomplete = getIncompleteRequiredSections(session);
   if (incomplete.length > 0) throw new Error(`Required sections are incomplete: ${incomplete.join(", ")}`);
 
@@ -28,6 +29,8 @@ export function submitSurveyPayload(session: ParticipantSession, submittedAt = n
   return {
     participantId: id,
     submittedAt,
+    consentAccepted: true as const,
+    language: "en" as const,
     participantInfo: { ...session.participantInfo },
     mentalHealth,
     digitalLiteracy,
@@ -35,4 +38,11 @@ export function submitSurveyPayload(session: ParticipantSession, submittedAt = n
   };
 }
 
-export type SurveySubmissionPayload = ReturnType<typeof submitSurveyPayload>;
+export type SurveySubmissionPayload = ReturnType<typeof buildSurveyPayload>;
+
+/** Validates, then POSTs to /api/v1/submissions (or the mock when the backend is unreachable / mock mode). */
+export async function submitSurveyPayload(session: ParticipantSession) {
+  const payload = buildSurveyPayload(session);
+  const result = await postSubmission(payload);
+  return { payload, ...result };
+}
