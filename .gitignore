@@ -30,3 +30,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local environments & secrets
+.env
+.env.*
+backend/.env
+venv/
+backend/venv/
+__pycache__/
+*.py[cod]

@@ -120,6 +120,98 @@ export function rowsToCsv(rows: ParticipantRow[]): string {
   return [header.join(","), ...rows.map((r) => [r.participantId, r.studyArea, r.age, r.gender, r.gds15Score, r.gad7Score, r.somaticScore, r.submittedAt].map(escape).join(","))].join("\n");
 }
 
+// ---------- normalizers ----------
+function normalizeSummary(raw: Record<string, unknown>): ResearcherSummary {
+  if ("totalParticipants" in raw && typeof raw.averageScores === "object" && raw.averageScores !== null) {
+    return raw as unknown as ResearcherSummary;
+  }
+  const byAreaRaw = (raw.by_study_area ?? {}) as Record<string, number>;
+  const byStudyArea = Object.fromEntries(STUDY_AREAS.map((a) => [a, byAreaRaw[a] ?? 0]));
+  return {
+    totalParticipants: Number(raw.total_participants ?? 0),
+    byStudyArea,
+    averageScores: {
+      gds15: Number(raw.average_gds15_score ?? 0),
+      gad7: Number(raw.average_gad7_score ?? 0),
+      somatic: Number(raw.average_somatic_score ?? 0),
+    },
+  };
+}
+
+function normalizeParticipantRow(r: Record<string, unknown>): ParticipantRow {
+  return {
+    participantId: String(r.participantId ?? r.participant_id ?? ""),
+    studyArea: String(r.studyArea ?? r.study_area ?? ""),
+    age: (r.age as number | string) ?? "",
+    gender: String(r.gender ?? ""),
+    gds15Score: Number(r.gds15Score ?? r.gds15_score ?? 0),
+    gad7Score: Number(r.gad7Score ?? r.gad7_score ?? 0),
+    somaticScore: Number(r.somaticScore ?? r.somatic_score ?? 0),
+    submittedAt: String(r.submittedAt ?? r.submitted_at ?? ""),
+  };
+}
+
+function normalizeParticipantDetail(raw: Record<string, unknown>): ParticipantDetail {
+  if ("participantInfo" in raw && "mentalHealth" in raw && "scores" in raw) {
+    return raw as unknown as ParticipantDetail;
+  }
+  const demo = (raw.demographics ?? {}) as Record<string, unknown>;
+  const scoresRaw = (raw.scores ?? {}) as Record<string, unknown>;
+  const gdsObj = (raw.gds15 ?? {}) as Record<string, unknown>;
+  const gadObj = (raw.gad7 ?? {}) as Record<string, unknown>;
+  const somObj = (raw.somatic ?? {}) as Record<string, unknown>;
+  const fbObj = (raw.app_feedback ?? {}) as Record<string, unknown>;
+  const dlRaw = raw.digital_literacy;
+
+  const participantId = String(raw.participant_id ?? "");
+  const gds15 = Array.from({ length: 15 }, (_, i) => (gdsObj[`q${i + 1}`] ? "Yes" : "No")) as ("Yes" | "No")[];
+  const gad7 = Array.from({ length: 7 }, (_, i) => Number(gadObj[`q${i + 1}`] ?? 0));
+  const somatic = Array.from({ length: 8 }, (_, i) => Number(somObj[`q${i + 1}`] ?? 0));
+  const feedbackAnswers = Array.from({ length: 12 }, (_, i) => {
+    const val = fbObj[`q${i + 1}`];
+    return val === null || val === undefined ? null : (Number(val) as 1 | 2 | 3 | 4 | 5);
+  });
+
+  const dlAnswers = Array.isArray(dlRaw)
+    ? dlRaw.map((item) => ({
+        selected: Array.isArray((item as { selected?: unknown[] }).selected)
+          ? ((item as { selected: unknown[] }).selected.map(String))
+          : [],
+        other: String((item as { other?: unknown }).other ?? ""),
+      }))
+    : [];
+
+  return {
+    participantId,
+    submittedAt: String(raw.submitted_at ?? ""),
+    consentAccepted: true,
+    language: String(raw.language ?? "en"),
+    participantInfo: {
+      participantId,
+      studyArea: String(raw.study_area ?? "") as SurveySubmissionPayload["participantInfo"]["studyArea"],
+      age: String(demo.age ?? ""),
+      gender: String(demo.gender ?? "") as SurveySubmissionPayload["participantInfo"]["gender"],
+      maritalStatus: String(demo.marital_status ?? "") as SurveySubmissionPayload["participantInfo"]["maritalStatus"],
+      education: String(demo.education ?? "") as SurveySubmissionPayload["participantInfo"]["education"],
+      religion: String(demo.religion ?? "") as SurveySubmissionPayload["participantInfo"]["religion"],
+      employment: String(demo.employment ?? "") as SurveySubmissionPayload["participantInfo"]["employment"],
+      monthlyHouseholdIncome: String(demo.monthly_household_income ?? ""),
+      familyType: String(demo.family_type ?? "") as SurveySubmissionPayload["participantInfo"]["familyType"],
+      livingArrangement: String(demo.living_arrangement ?? "") as SurveySubmissionPayload["participantInfo"]["livingArrangement"],
+      healthInsurance: String(demo.health_insurance ?? "") as SurveySubmissionPayload["participantInfo"]["healthInsurance"],
+      medicalCondition: String(demo.diagnosed_medical_condition ?? "") as SurveySubmissionPayload["participantInfo"]["medicalCondition"],
+    },
+    mentalHealth: { gds15, gad7, somatic },
+    digitalLiteracy: { answers: dlAnswers },
+    appFeedback: { answers: feedbackAnswers },
+    scores: {
+      gds15: Number(scoresRaw.gds15_score ?? 0),
+      gad7: Number(scoresRaw.gad7_score ?? 0),
+      somatic: Number(scoresRaw.somatic_score ?? 0),
+    },
+  };
+}
+
 // ---------- endpoints ----------
 export async function postSubmission(payload: SurveySubmissionPayload): Promise<{ mock: boolean }> {
   return withMock<{ mock: boolean }>(
@@ -135,6 +227,7 @@ export async function login(email: string, password: string): Promise<LoginRespo
   return withMock(
     async () => (await request("/api/v1/auth/login", { method: "POST", body: JSON.stringify({ email, password }) })).json(),
     () => ({ access_token: MOCK_TOKEN, token_type: "bearer", user: { id: "mock", email, name: "Preview Researcher" } }),
+    false,
   );
 }
 
@@ -143,17 +236,21 @@ const researcherMock = <T,>(real: () => Promise<T>, mock: () => T) =>
   isMockToken(getResearcherToken()) ? Promise.resolve(mock()) : withMock(real, mock, false);
 
 export const fetchSummary = () => researcherMock<ResearcherSummary>(
-  async () => (await request("/api/v1/researcher/summary", {}, true)).json(),
+  async () => normalizeSummary(await (await request("/api/v1/researcher/summary", {}, true)).json()),
   () => buildSummary(mockAll().map(toRow)),
 );
 
 export const fetchParticipants = () => researcherMock<ParticipantRow[]>(
-  async () => (await request("/api/v1/researcher/participants", {}, true)).json(),
+  async () => {
+    const data = await (await request("/api/v1/researcher/participants", {}, true)).json();
+    const list = Array.isArray(data) ? data : Array.isArray(data?.participants) ? data.participants : [];
+    return list.map((item: Record<string, unknown>) => normalizeParticipantRow(item));
+  },
   () => mockAll().map(toRow),
 );
 
 export const fetchParticipantDetail = (participantId: string) => researcherMock<ParticipantDetail>(
-  async () => (await request(`/api/v1/researcher/participants/${encodeURIComponent(participantId)}`, {}, true)).json(),
+  async () => normalizeParticipantDetail(await (await request(`/api/v1/researcher/participants/${encodeURIComponent(participantId)}`, {}, true)).json()),
   () => { const found = mockAll().find((d) => d.participantId === participantId); if (!found) throw new ApiError("Participant not found", 404); return found; },
 );
 

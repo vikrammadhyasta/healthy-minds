@@ -43,8 +43,14 @@ function DashboardContent({ mock, onLogout }: { mock: boolean; onLogout: () => v
   const unauthorized = [summary.error, participants.error].some((e) => e instanceof ApiError && e.status === 401);
   useEffect(() => { if (unauthorized) { clearResearcherToken(); void navigate({ to: "/researcher/login" }); } }, [unauthorized, navigate]);
 
-  const rows = useMemo(() => (participants.data ?? []).filter((r) =>
-    r.participantId.toLowerCase().includes(search.trim().toLowerCase()) && (area === "All" || r.studyArea === area)), [participants.data, search, area]);
+  const rows = useMemo(() => {
+    const list = Array.isArray(participants.data) ? participants.data : [];
+    return list.filter(
+      (r) =>
+        r.participantId.toLowerCase().includes(search.trim().toLowerCase()) &&
+        (area === "All" || r.studyArea === area),
+    );
+  }, [participants.data, search, area]);
 
   async function onExport(format: "csv" | "xlsx") {
     setExporting(format); setExportError("");

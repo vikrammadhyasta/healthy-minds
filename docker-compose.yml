@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: healthy_minds_db
+    environment:
+      POSTGRES_USER: hm_user
+      POSTGRES_PASSWORD: change_me_local_dev
+      POSTGRES_DB: healthy_minds
+    ports:
+      - "5432:5432"
+    volumes:
+      - hm_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hm_user -d healthy_minds"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  hm_pgdata:
