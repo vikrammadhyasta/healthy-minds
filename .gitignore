@@ -34,7 +34,9 @@ dist-ssr
 # Local environments & secrets
 .env
 .env.*
+!.env.example
 backend/.env
+!backend/.env.example
 venv/
 backend/venv/
 __pycache__/
